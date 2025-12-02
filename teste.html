@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aurora Viagens — Guia Turístico</title>
+
+  <style>
+    :root{ --accent:#0ea5a4; --dark:#0b1320; --muted:#6b7280; --card:#ffffff; }
+    body{font-family:Inter, sans-serif; margin:0; background:#f4f7fa;}
+    header{background:#e9f7f7; padding:18px 24px; display:flex; justify-content:space-between;}
+    .container{max-width:1120px; margin:auto; padding:20px;}
+    .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px;}
+    .card{background:white; padding:16px; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,0.08);}
+    input, select, button{padding:10px; border-radius:8px; border:1px solid #ccc; width:100%;}
+    button{background:var(--accent); color:white; cursor:pointer; border:none;}
+    .flight-item{display:flex; justify-content:space-between; padding:10px; border-radius:10px; border:1px solid #ddd; margin-top:8px;}
+    .spot-img{width:100%; border-radius:12px; margin-top:10px;}
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>Aurora Viagens</h2>
+  <nav>
+    <a href="#voos">Voos</a>
+    <a href="#destinos">Destinos</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- BUSCA DE VOOS -->
+  <section id="voos">
+      <h2>Buscar Voos</h2>
+
+      <div class="card">
+        <form id="searchForm" onsubmit="event.preventDefault(); searchFlights();">
+          
+          <label>Origem</label>
+          <input id="from" placeholder="Ex: São Paulo">
+
+          <label>Destino</label>
+          <input id="to" placeholder="Ex: Moscou">
+
+          <label>Data de Ida</label>
+          <input type="date" id="depart">
+
+          <label>Data de Volta</label>
+          <input type="date" id="return">
+
+          <label>Passageiros</label>
+          <select id="passengers">
+            <option>1 Passageiro</option>
+            <option>2 Passageiros</option>
+            <option>3 Passageiros</option>
+          </select>
+
+          <label>Classe</label>
+          <select id="cabin">
+            <option>Econômica</option>
+            <option>Executiva</option>
+            <option>Primeira Classe</option>
+          </select>
+
+          <button style="margin-top:12px;">Buscar</button>
+        </form>
+      </div>
+
+      <h3 style="margin-top:20px;">Resultados</h3>
+      <div id="flights"></div>
+  </section>
+
+  <!-- DESTINOS -->
+  <section id="destinos" style="margin-top:40px;">
+    <h2>Destinos em Destaque</h2>
+
+    <div class="grid">
+      
+      <div class="card" onclick="showSpots('russia')" style="cursor:pointer">
+        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=800" style="width:100%; border-radius:10px;">
+        <h3>Rússia</h3>
+        <p>História, arquitetura e cultura única.</p>
+      </div>
+
+      <div class="card" onclick="showSpots('nz')" style="cursor:pointer">
+        <img src="https://images.unsplash.com/photo-1502786129293-79981df4e689?q=80&w=800" style="width:100%; border-radius:10px;">
+        <h3>Nova Zelândia</h3>
+        <p>Paisagens e aventura impressionante.</p>
+      </div>
+
+    </div>
+
+    <div id="spots" style="margin-top:25px;"></div>
+
+  </section>
+
+</div>
+
+<script>
+  // dados de exemplo
+  const sampleFlights = [
+    {airline:'Aeroflot', from:'São Paulo', to:'Moscou', depart:'2026-02-10', price:3899},
+    {airline:'Emirates', from:'São Paulo', to:'Auckland', depart:'2026-03-05', price:7299},
+    {airline:'Qantas', from:'Rio de Janeiro', to:'Auckland', depart:'2026-01-20', price:6899},
+    {airline:'Turkish Airlines', from:'São Paulo', to:'Moscou', depart:'2026-04-15', price:3599}
+  ];
+
+  function renderFlights(list){
+    const div = document.getElementById("flights");
+    if(!div) return;
+
+    div.innerHTML = "";
+
+    if(list.length === 0){
+      div.innerHTML = "<p>Nenhum voo encontrado.</p>";
+      return;
+    }
+
+    list.forEach(f =>{
+      const item = document.createElement("div");
+      item.className = "flight-item";
+      item.innerHTML = `
+        <div>
+          <strong>${f.airline}</strong><br>
+          ${f.from} → ${f.to}<br>
+          <small>Partida: ${f.depart}</small>
+        </div>
+        <div style="text-align:right;">
+          <strong>R$ ${f.price.toLocaleString('pt-BR')}</strong>
+          <button style="margin-top:8px;" onclick="reserve('${f.airline}','${f.from}','${f.to}','${f.depart}',${f.price})">Reservar</button>
+        </div>
+      `;
+      div.appendChild(item);
+    })
+  }
+
+  function searchFlights(){
+    const from = document.getElementById('from').value.trim();
+    const to = document.getElementById('to').value.trim();
+    const depart = document.getElementById('depart').value;
+
+    const results = sampleFlights.filter(f => {
+      const m1 = from === '' ? true : f.from.toLowerCase().includes(from.toLowerCase());
+      const m2 = to === '' ? true : f.to.toLowerCase().includes(to.toLowerCase());
+      const m3 = depart === '' ? true : f.depart === depart;
+      return m1 && m2 && m3;
+    });
+
+    renderFlights(results);
+  }
+
+  function reserve(a,b,c,d,e){
+    alert(`Reserva feita para ${a} — ${b} → ${c} em ${d}. Valor: R$ ${e}`);
+  }
+
+  function showSpots(country){
+    const s = document.getElementById('spots');
+
+    if(country === "russia"){
+      s.innerHTML = `
+        <div class="card">
+          <h3>Pontos Turísticos da Rússia</h3>
+
+          <div class="card">
+            <h4>Praça Vermelha</h4>
+            <img class="spot-img" src="https://upload.wikimedia.org/wikipedia/commons/1/10/St._Basils_Cathedral.jpg">
+          </div>
+
+          <div class="card" style="margin-top:15px;">
+            <h4>Museu Hermitage</h4>
+            <img class="spot-img" src="https://upload.wikimedia.org/wikipedia/commons/4/47/Hermitage_Museum.jpg">
+          </div>
+
+          <div class="card" style="margin-top:15px;">
+            <h4>Kremlin de Kazan</h4>
+            <img class="spot-img" src="https://upload.wikimedia.org/wikipedia/commons/4/47/Kazan_Kremlin.jpg">
+          </div>
+
+          <div class="card" style="margin-top:15px;">
+            <h4>Ponte Russky</h4>
+            <img class="spot-img" src="https://upload.wikimedia.org/wikipedia/commons/d/d1/Russky_Bridge.jpg">
+          </div>
+
+        </div>
+      `;
+    }
+
+    if(country === "nz"){
+      s.innerHTML = `
+        <div class="card">
+          <h3>Pontos Turísticos da Nova Zelândia</h3>
+
+          <div class="card">
+            <h4>Hobbiton</h4>
+            <img class="spot-img" src="https://upload.wikimedia.org/wikipedia/commons/4/47/Hobbiton_1.jpg">
+          </div>
+
+          <div class="card" style="margin-top:15px;">
+            <h4>Queenstown</h4>
+            <img class="spot-img" src="https://upload.wikimedia.org/wikipedia/commons/1/1a/Queenstown_2011.jpg">
+          </div>
+
+          <div class="card" style="margin-top:15px;">
+            <h4>Milford Sound</h4>
+            <img class="spot-img" src="https://upload.wikimedia.org/wikipedia/commons/d/d6/Milford_Sound.jpg">
+          </div>
+
+          <div class="card" style="margin-top:15px;">
+            <h4>Rotorua</h4>
+            <img class="spot-img" src="https://upload.wikimedia.org/wikipedia/commons/1/17/Te_Puia_geothermal_area.jpg">
+          </div>
+          
+        </div>
+      `;
+    }
+  }
+
+  window.onload = () => {
+    renderFlights(sampleFlights);
+  };
+</script>
+
+</body>
+</html>
